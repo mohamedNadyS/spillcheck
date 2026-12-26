@@ -6,8 +6,8 @@ build-backend="uv_build"
 name ="spillcheck"
 version="0.1.0"
 description="A CLI tool that replaces sensitive credentials  in log files before sharing them"
-requires-python = ">= 3.8"
+requires-python = ">= 3.11"
 dependencies =["typer>=0.20.1"]
 
 [project.scripts]
-spillcheck ="spillcheck.cli:main"
+spillcheck ="spillcheck.cli:app"

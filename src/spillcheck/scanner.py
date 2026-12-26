@@ -1,5 +1,7 @@
-from patterns import PATTERNS, Pattern
+from src.spillcheck.patterns import PATTERNS, Pattern
 from pathlib import Path
+from re import finditer
+import json
 
 def extract(log_path:str):
     with open(log_path,"r",encoding="utf-8") as file:
@@ -35,7 +37,17 @@ def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None):
     return fullpath
 
 
-#def scanO(text:str, patterns:list[Pattern]=PATTERNS):
-#    for i in patterns:
-#        if search(i.pattern,text):
-#            found_patterns[i.type]=found_patterns.get(i.type,0)+1
+def scanO(text:str, patterns:list[Pattern]=PATTERNS):
+    found_patterns = {}
+    for i in patterns:
+        c = sum(1 for _ in finditer(i.pattern,text))
+        if c:
+            found_patterns[i.type]=found_patterns.get(i.type,0)+c
+    return found_patterns
+
+def log_scan(found_patterns:dict,save_path:str):
+    ogpath=Path(save_path)
+    fullpath = ogpath.with_name(f"{ogpath.stem}.scan.json")
+    with open(fullpath, "w",encoding="utf-8") as file:
+        json.dump(found_patterns,file,indent=4)
+    return fullpath
