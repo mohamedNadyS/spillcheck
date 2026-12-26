@@ -1,16 +1,39 @@
 from patterns import PATTERNS, Pattern
-from re import search
-def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,scan:bool=True):
+from pathlib import Path
+
+def extract(log_path:str):
+    with open(log_path,"r",encoding="utf-8") as file:
+        text=file.read()
+    return text
+
+def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,scan:bool=True)->tuple[str,dict[str,int]]:
     found_patterns = {}
-    if scan:
-        for i in patterns:
-            if search(i.pattern,text):
-                found_patterns[i.type]=found_patterns.get(i.type, 0)+1
-                text = i.pattern.sub(i.replacement,text)
-    else:
-        for i in patterns:
+    for i in patterns:
+        if scan:
+            text,count = i.pattern.subn(i.replacement,text)
+            if count > 0:        
+                found_patterns[i.type]=found_patterns.get(i.type, 0)+count
+        else:
             text = i.pattern.sub(i.replacement,text)
     return text, found_patterns
+
+def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None):
+    ogpath=Path(save_path)
+    if file_name and file_extension:
+        fullpath = ogpath.with_name(f"{file_name}.{file_extension.lstrip('.')}")
+    elif file_name:
+        fullpath = ogpath.with_stem(file_name)
+    elif file_extension:
+        fullpath = ogpath.with_suffix(f".{file_extension.lstrip('.')}")
+    else:
+        fullpath = ogpath.with_name(f"{ogpath.stem}_sensitived{ogpath.suffix}")
+
+    fullpath.parent.mkdir(parents=True,exist_ok=True)
+    with open(fullpath,"w",encoding="utf-8") as file:
+        file.write(text)
+
+    return fullpath
+
 
 #def scanO(text:str, patterns:list[Pattern]=PATTERNS):
 #    for i in patterns:

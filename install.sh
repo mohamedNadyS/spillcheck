@@ -39,4 +39,4 @@ echo "installing spillcheck..."
 uv tool install --force "git+$REPO"
 uv tool update-shell
 
-echo "installed successfully, run restart the terminal or run 'source ~/.bashrc' so you can use spillcheck"
+echo "installed successfully, run restart the terminal or run ('source ~/.bashrc' / 'source ~/.zshrc' whatever your shell type is) so you can use spillcheck"
