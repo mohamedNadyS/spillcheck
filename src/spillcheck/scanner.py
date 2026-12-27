@@ -9,10 +9,10 @@ def extract(log_path:str):
         text=file.read()
     return text
 
-def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,scan:bool=True)->tuple[str,dict[str,int]]:
+def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,report:bool=True)->tuple[str,dict[str,int]]:
     found_patterns = {}
     for i in patterns:
-        if scan:
+        if report:
             text,count = i.pattern.subn(i.replacement,text)
             if count > 0:        
                 found_patterns[i.type]=found_patterns.get(i.type, 0)+count
@@ -20,9 +20,11 @@ def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,scan:bool=True)->tuple[s
             text = i.pattern.sub(i.replacement,text)
     return text, found_patterns
 
-def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None,overwrite:bool):
+def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None,overwrite:bool,inplace:bool):
     ogpath=Path(save_path)
-    if file_name and file_extension:
+    if inplace:
+        fullpath = ogpath
+    elif file_name and file_extension:
         fullpath = ogpath.with_name(f"{file_name}.{file_extension.lstrip('.')}")
     elif file_name:
         fullpath = ogpath.with_stem(file_name)
@@ -31,11 +33,11 @@ def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None,ov
     else:
         fullpath = ogpath.with_name(f"{ogpath.stem}_sanitized{ogpath.suffix}")
 
-    if not overwrite and fullpath.resolve()==ogpath.resolve():
+    if not inplace and fullpath.resolve()==ogpath.resolve():
         raise SameFileError(f"output path matches input file: {ogpath}")
 
     fullpath.parent.mkdir(parents=True,exist_ok=True)
-    wx = "w" if overwrite else "x"
+    wx = "w" if (overwrite and not fullpath.resolve()==ogpath.resolve()) or inplace else "x"
     with open(fullpath,wx,encoding="utf-8") as file:
         file.write(text)
 

@@ -23,12 +23,12 @@ spillcheck scan logs/data.log -s
 clean your log file and save sanitized version with the same path with _sanitized in the name
 
 ```bash
-spill check clean logs/data.log
+spillcheck clean logs/data.log
 ```
-- To clean the file without returning scan results in the terminal use `--no-scan` or `-s`
+- To clean the file without returning report scanning results in the terminal use `--no-report` or `-r`
 - To change the output file name use `--output-name` or `-n` followed by the new name
 - To change the output file extension use `--output-ext` or `-e` followed by the new extension leaded by dot or not
-- To force overwrite the output file if it's already exists under the same path use `--force` or `-f`
+- To force overwrite the output file if it's already exists under the same path use `--force` or `-f` note: it can overwrite even if same orginal file name without noticing don't use and will get warning waiting for your confirmation to proceed or not
 ---
 ### Disclammer
 the tool doesn't include all possible credentials patterns yet so double check the result before sharing it

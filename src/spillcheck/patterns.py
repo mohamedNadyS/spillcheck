@@ -8,7 +8,7 @@ class Pattern:
 
 PATTERNS=[
     Pattern(type="password",
-        pattern=re.compile(r"""(\b(?:pwd|password|passwd)['"]?\s*[=:]\s*)(?:(["'])(.*?)\2|([^\s"',;\]\)\}]+))""",re.I),
+        pattern=re.compile(r"""(\b(?:pwd|password|passwd)['"]?\s*[=:]\s*)(?:(["'])((?:\\.|[^\\])*?)\2|([^\s"',;\]\)\}]+))""",re.I),
         replacement=r"\1[PASSWORD]"),
 
     Pattern(type="api_key",
