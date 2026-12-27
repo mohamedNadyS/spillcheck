@@ -1,8 +1,9 @@
-from src.spillcheck.patterns import PATTERNS, Pattern
+from spillcheck.patterns import PATTERNS, Pattern
 from pathlib import Path
 from re import finditer
 import json
-
+class SameFileError(FileExistsError):
+    """raised when output path resolves to the original input file"""
 def extract(log_path:str):
     with open(log_path,"r",encoding="utf-8") as file:
         text=file.read()
@@ -19,7 +20,7 @@ def scanNclean(text:str,patterns:list[Pattern]=PATTERNS,scan:bool=True)->tuple[s
             text = i.pattern.sub(i.replacement,text)
     return text, found_patterns
 
-def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None):
+def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None,overwrite:bool):
     ogpath=Path(save_path)
     if file_name and file_extension:
         fullpath = ogpath.with_name(f"{file_name}.{file_extension.lstrip('.')}")
@@ -28,10 +29,14 @@ def logfile(text:str,save_path:str,file_name:str|None,file_extension:str|None):
     elif file_extension:
         fullpath = ogpath.with_suffix(f".{file_extension.lstrip('.')}")
     else:
-        fullpath = ogpath.with_name(f"{ogpath.stem}_sensitived{ogpath.suffix}")
+        fullpath = ogpath.with_name(f"{ogpath.stem}_sanitized{ogpath.suffix}")
+
+    if not overwrite and fullpath.resolve()==ogpath.resolve():
+        raise SameFileError(f"output path matches input file: {ogpath}")
 
     fullpath.parent.mkdir(parents=True,exist_ok=True)
-    with open(fullpath,"w",encoding="utf-8") as file:
+    wx = "w" if overwrite else "x"
+    with open(fullpath,wx,encoding="utf-8") as file:
         file.write(text)
 
     return fullpath
@@ -45,9 +50,10 @@ def scanO(text:str, patterns:list[Pattern]=PATTERNS):
             found_patterns[i.type]=found_patterns.get(i.type,0)+c
     return found_patterns
 
-def log_scan(found_patterns:dict,save_path:str):
+def log_scan(found_patterns:dict,save_path:str,overwrite:bool):
     ogpath=Path(save_path)
     fullpath = ogpath.with_name(f"{ogpath.stem}.scan.json")
-    with open(fullpath, "w",encoding="utf-8") as file:
+    wx = "w" if overwrite else "x"
+    with open(fullpath, wx,encoding="utf-8") as file:
         json.dump(found_patterns,file,indent=4)
     return fullpath
