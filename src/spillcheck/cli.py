@@ -22,7 +22,7 @@ def clean(log_path:str,
         fullpath=logfile(text,log_path,output_name,ouput_extension,overwrite=True,inplace=inplace)
     
     typer.secho(f"your sanitized file is save at '{fullpath}'\n",fg=typer.colors.GREEN,bold=True)
-    if scan:
+    if report:
         typer.secho("----------------\nfound patterns:\n",fg=typer.colors.CYAN,bold=True)
         typer.secho(f"pattern type   :  count")
         for i,c in found_patterns.items():
